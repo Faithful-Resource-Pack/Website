@@ -1,0 +1,16 @@
+{
+	"times": {
+		"tnt_flash_time": 4000,
+		"tnt_flash_delay": 250,
+		"particle_frame_delay": 25,
+		"diamond_visible_time": 2000
+	},
+	"particles": {
+		"amount": 8,
+		"frame_count": 16,
+		"size": { "min": 128, "max": 384 },
+		"max_frame_offset": 8,
+		"max_darkness": 0.5,
+		"edge_padding": 256
+	}
+}

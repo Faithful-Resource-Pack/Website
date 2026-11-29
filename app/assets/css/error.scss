@@ -7,11 +7,6 @@ $bg-end: #120E19;
 	.site-container {
 		background: $bg-end url("/image/background/the_end.jpg") no-repeat center;
 	}
-	main {
-		display: flex;
-		align-items: center;
-		justify-items: center;
-	}
 	.textured, .accent-textured {
 		background: transparent;
 	}
@@ -19,9 +14,5 @@ $bg-end: #120E19;
 		// disable sticky header since it's transparent (text bleeds through on mobile)
 		position: static !important;
 		box-shadow: none !important;
-	}
-	// make page a bit shorter (no need for bottom padding)
-	.container {
-		padding-bottom: 0px;
 	}
 }
