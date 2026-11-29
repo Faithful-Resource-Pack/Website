@@ -26,7 +26,7 @@ export default defineNuxtComponent({
 		const rand = Math.random();
 		const { id } = buckets.find(({ low, high }) => low < rand && rand < high) || buckets[0];
 		return {
-			bucketImg: `https://api.faithfulpack.net/v2/textures/${id}/url/faithful_64x/latest`,
+			bucketImg: `https://api.faithfulpack.net/v2/textures/${id}/url/faithful_32x/latest`,
 		};
 	},
 });
@@ -55,7 +55,7 @@ $handle-border: #343434;
 #handle,
 #handle div::after {
 	border-radius: 50% 0 0 50%;
-	border: 2px solid $handle-border;
+	border: 4px solid $handle-border;
 }
 
 #handle {
