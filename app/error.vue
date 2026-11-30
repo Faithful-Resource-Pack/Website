@@ -13,12 +13,16 @@
 				</p>
 			</div>
 			<div ref="animationContainer" class="animation-container">
-				<div :class="['tnt-container', { 'tnt-flashing': tntFlashing }]">
+				<div
+					:class="['tnt-container', { 'tnt-flashing': tntFlashing }]"
+					:style="{ transform: `translate(${tntOffset.x}px, ${tntOffset.y}px)` }"
+				>
 					<img
 						v-show="tntVisible"
 						:class="['tnt', { 'tnt-exploding': isExploding }]"
 						src="https://api.faithfulpack.net/v2/textures/765/url/faithful_32x/latest"
 						alt="TNT Block"
+						:style="{ transform: `scale(${tntScale})` }"
 						@click="boom"
 					/>
 				</div>
@@ -57,6 +61,8 @@ export default defineNuxtComponent({
 			isExploding: false,
 			tntFlashing: false,
 			tntVisible: true,
+			tntScale: 1,
+			tntOffset: { x: 0, y: 0 },
 			diamondVisible: false,
 			particles: [],
 			explosionFrame: 0,
@@ -78,17 +84,33 @@ export default defineNuxtComponent({
 
 			// set it first to prevent spamming the tnt breaking things
 			this.isExploding = true;
-			await this.animateTNT();
+			await this.flashTNT();
 			await this.animateParticles();
 			await this.animateDiamond();
 			return this.reset();
 		},
-		async animateTNT() {
-			for (let i = 0; i < settings.times.tnt_flash_time / settings.times.tnt_flash_delay; ++i) {
+		async flashTNT() {
+			this.offsetTNT();
+			const totalFlashes = settings.times.tnt_flash_time / settings.times.tnt_flash_delay;
+			for (let i = 0; i < totalFlashes; ++i) {
 				this.tntFlashing = i % 2 === 0;
+				if (i === settings.tnt.blinks_until_grow) this.growTNT(totalFlashes - i);
 				await sleep(settings.times.tnt_flash_delay);
 			}
 			this.tntVisible = false;
+		},
+		async offsetTNT() {
+			this.tntOffset.x = randf(-settings.tnt.max_offset, settings.tnt.max_offset);
+			this.tntOffset.y = randf(-settings.tnt.max_offset, settings.tnt.max_offset);
+			console.log(this.tntOffset);
+		},
+		async growTNT(leftIterations) {
+			const scaledIterations =
+				(leftIterations * settings.times.tnt_flash_delay) / settings.times.tnt_expand_delay;
+			for (let i = 0; i < scaledIterations; ++i) {
+				this.tntScale += settings.tnt.scale_increment;
+				await sleep(settings.times.tnt_expand_delay);
+			}
 		},
 		async animateParticles() {
 			// new particles on every run so it looks more random
@@ -114,7 +136,7 @@ export default defineNuxtComponent({
 		},
 		createParticle(width, height) {
 			// clamp slightly towards the center (prevents particles at far edge of screen)
-			const x = randf(settings.particles.edge_padding, width - settings.particles.edge_padding);
+			const x = width / 2 + randf(-settings.particles.safe_area, settings.particles.safe_area);
 			const y = randf(0, height);
 			const size = randint(settings.particles.size.min, settings.particles.size.max);
 
@@ -134,6 +156,8 @@ export default defineNuxtComponent({
 		reset() {
 			this.isExploding = false;
 			this.tntVisible = true;
+			this.tntScale = 1;
+			this.tntOffset = { x: 0, y: 0 };
 			this.diamondVisible = false;
 			this.particles = [];
 			this.explosionFrame = 0;
@@ -159,6 +183,7 @@ $sprite-size: 128px;
 
 .tnt-container {
 	position: relative;
+	transition: transform 0.25s ease;
 }
 
 // white overlay layer (looks better than trying to work with css filters)

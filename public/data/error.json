@@ -2,15 +2,21 @@
 	"times": {
 		"tnt_flash_time": 4000,
 		"tnt_flash_delay": 250,
-		"particle_frame_delay": 25,
+		"tnt_expand_delay": 25,
+		"particle_frame_delay": 20,
 		"diamond_visible_time": 2000
 	},
 	"particles": {
 		"amount": 8,
 		"frame_count": 16,
-		"size": { "min": 128, "max": 384 },
+		"size": { "min": 128, "max": 512 },
 		"max_frame_offset": 8,
 		"max_darkness": 0.5,
-		"edge_padding": 256
+		"safe_area": 256
+	},
+	"tnt": {
+		"blinks_until_grow": 15,
+		"scale_increment": 0.05,
+		"max_offset": { "x": 12, "y": 6 }
 	}
 }
