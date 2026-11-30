@@ -56,5 +56,6 @@ export default defineNuxtComponent({
 .tnt-particle {
 	position: absolute;
 	image-rendering: pixelated;
+	z-index: 996;
 }
 </style>

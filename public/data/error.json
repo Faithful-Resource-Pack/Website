@@ -4,7 +4,7 @@
 		"tnt_flash_delay": 250,
 		"tnt_expand_delay": 25,
 		"particle_frame_delay": 20,
-		"diamond_visible_time": 2000
+		"diamond_visible_time": 3000
 	},
 	"particles": {
 		"amount": 8,

@@ -65,7 +65,7 @@ export default defineNuxtComponent({
 			const scaledIterations =
 				(leftIterations * settings.times.tnt_flash_delay) / settings.times.tnt_expand_delay;
 			for (let i = 0; i < scaledIterations; ++i) {
-				this.scale += settings.tnt.scale_multiplier;
+				this.scale += settings.tnt.scale_increment;
 				await sleep(settings.times.tnt_expand_delay);
 			}
 		},

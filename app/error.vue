@@ -25,6 +25,7 @@
 					class="diamond"
 					src="https://api.faithfulpack.net/v2/textures/1484/url/faithful_32x/latest"
 					alt="Diamond"
+					@click="reset"
 				/>
 			</div>
 		</nuxt-layout>
@@ -132,6 +133,7 @@ $sprite-size: 128px;
 	image-rendering: pixelated;
 	width: $sprite-size;
 	height: $sprite-size;
+	cursor: pointer;
 	filter: drop-shadow($shadow-image);
 }
 </style>
