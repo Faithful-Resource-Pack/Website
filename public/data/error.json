@@ -9,9 +9,9 @@
 	"particles": {
 		"amount": 8,
 		"frame_count": 16,
-		"size": { "min": 128, "max": 512 },
+		"size": { "min": 64, "max": 512 },
 		"max_frame_offset": 8,
-		"max_darkness": 0.5,
+		"max_darkness": 0.75,
 		"safe_area": 256
 	},
 	"tnt": {

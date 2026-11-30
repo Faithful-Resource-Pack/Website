@@ -13,56 +13,38 @@
 				</p>
 			</div>
 			<div ref="animationContainer" class="animation-container">
-				<div
-					:class="['tnt-container', { 'tnt-flashing': tntFlashing }]"
-					:style="{ transform: `translate(${tntOffset.x}px, ${tntOffset.y}px)` }"
-				>
-					<img
-						v-show="tntVisible"
-						:class="['tnt', { 'tnt-exploding': isExploding }]"
-						src="https://api.faithfulpack.net/v2/textures/765/url/faithful_32x/latest"
-						alt="TNT Block"
-						:style="{ transform: `scale(${tntScale})` }"
-						@click="boom"
-					/>
-				</div>
+				<animated-tnt v-model:visible="tntVisible" @explode="boom" />
+				<tnt-particle
+					v-for="(particle, i) in particles"
+					:key="i"
+					v-bind="particle"
+					:frame="explosionFrame"
+				/>
 				<img
 					v-show="diamondVisible"
 					class="diamond"
 					src="https://api.faithfulpack.net/v2/textures/1484/url/faithful_32x/latest"
 					alt="Diamond"
 				/>
-				<template v-for="({ x, y, size, offset, darkness }, i) in particles" :key="i">
-					<img
-						v-if="isValidParticleFrame(offset)"
-						class="particle"
-						:src="`/image/404/explosion_${explosionFrame - offset}.png`"
-						:style="{
-							left: `${x}px`,
-							top: `${y}px`,
-							width: `${size}px`,
-							height: `${size}px`,
-							filter: `brightness(${1 - darkness})`,
-						}"
-						:alt="`TNT Explosion Particle ${i}`"
-					/>
-				</template>
 			</div>
 		</nuxt-layout>
 	</div>
 </template>
 
 <script>
+import AnimatedTnt from "~/components/fun/animated-tnt.vue";
+import TntParticle from "~/components/fun/tnt-particle.vue";
+
 import settings from "../public/data/error.json";
 
 export default defineNuxtComponent({
+	components: {
+		AnimatedTnt,
+		TntParticle,
+	},
 	data() {
 		return {
-			isExploding: false,
-			tntFlashing: false,
 			tntVisible: true,
-			tntScale: 1,
-			tntOffset: { x: 0, y: 0 },
 			diamondVisible: false,
 			particles: [],
 			explosionFrame: 0,
@@ -80,37 +62,9 @@ export default defineNuxtComponent({
 	},
 	methods: {
 		async boom() {
-			if (this.isExploding) return;
-
-			// set it first to prevent spamming the tnt breaking things
-			this.isExploding = true;
-			await this.flashTNT();
 			await this.animateParticles();
 			await this.animateDiamond();
 			return this.reset();
-		},
-		async flashTNT() {
-			this.offsetTNT();
-			const totalFlashes = settings.times.tnt_flash_time / settings.times.tnt_flash_delay;
-			for (let i = 0; i < totalFlashes; ++i) {
-				this.tntFlashing = i % 2 === 0;
-				if (i === settings.tnt.blinks_until_grow) this.growTNT(totalFlashes - i);
-				await sleep(settings.times.tnt_flash_delay);
-			}
-			this.tntVisible = false;
-		},
-		async offsetTNT() {
-			this.tntOffset.x = randf(-settings.tnt.max_offset, settings.tnt.max_offset);
-			this.tntOffset.y = randf(-settings.tnt.max_offset, settings.tnt.max_offset);
-			console.log(this.tntOffset);
-		},
-		async growTNT(leftIterations) {
-			const scaledIterations =
-				(leftIterations * settings.times.tnt_flash_delay) / settings.times.tnt_expand_delay;
-			for (let i = 0; i < scaledIterations; ++i) {
-				this.tntScale += settings.tnt.scale_increment;
-				await sleep(settings.times.tnt_expand_delay);
-			}
 		},
 		async animateParticles() {
 			// new particles on every run so it looks more random
@@ -135,7 +89,7 @@ export default defineNuxtComponent({
 			await sleep(settings.times.diamond_visible_time);
 		},
 		createParticle(width, height) {
-			// clamp slightly towards the center (prevents particles at far edge of screen)
+			// centered on container width within safe area
 			const x = width / 2 + randf(-settings.particles.safe_area, settings.particles.safe_area);
 			const y = randf(0, height);
 			const size = randint(settings.particles.size.min, settings.particles.size.max);
@@ -149,15 +103,8 @@ export default defineNuxtComponent({
 				darkness: randf(0, settings.particles.max_darkness),
 			};
 		},
-		isValidParticleFrame(offset) {
-			// make sure we haven't overshot or aren't even ready to start
-			return this.explosionFrame - offset >= 0 && this.explosionFrame - offset < 16;
-		},
 		reset() {
-			this.isExploding = false;
 			this.tntVisible = true;
-			this.tntScale = 1;
-			this.tntOffset = { x: 0, y: 0 };
 			this.diamondVisible = false;
 			this.particles = [];
 			this.explosionFrame = 0;
@@ -181,44 +128,10 @@ $sprite-size: 128px;
 	margin-top: calc($padding-container * 4);
 }
 
-.tnt-container {
-	position: relative;
-	transition: transform 0.25s ease;
-}
-
-// white overlay layer (looks better than trying to work with css filters)
-.tnt-container.tnt-flashing::after {
-	position: absolute;
-	content: "";
-	top: 0;
-	left: 0;
-	right: 0;
-	bottom: 0;
-	background: rgba(white, 0.75);
-}
-
-.tnt {
-	image-rendering: pixelated;
-	width: $sprite-size;
-	height: $sprite-size;
-	filter: drop-shadow($shadow-image);
-}
-
-// disable custom cursor when not actually usable
-.tnt:not(.tnt-exploding) {
-	cursor:
-		url("https://api.faithfulpack.net/v2/textures/1521/url/faithful_32x/latest") 16 16,
-		pointer;
-}
-
 .diamond {
 	image-rendering: pixelated;
 	width: $sprite-size;
 	height: $sprite-size;
 	filter: drop-shadow($shadow-image);
-}
-.particle {
-	position: absolute;
-	image-rendering: pixelated;
 }
 </style>

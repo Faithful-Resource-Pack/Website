@@ -9,7 +9,7 @@ definePageMeta({
 </template>
 
 <script>
-import CoffeePage from "~/components/coffee-page.vue";
+import CoffeePage from "~/components/fun/coffee-page.vue";
 
 export default defineNuxtComponent({
 	components: {
