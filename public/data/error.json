@@ -7,12 +7,12 @@
 		"diamond_visible_time": 3000
 	},
 	"particles": {
-		"amount": 8,
+		"amount": 16,
 		"frame_count": 16,
 		"size": { "min": 64, "max": 512 },
 		"max_frame_offset": 8,
 		"max_darkness": 0.75,
-		"safe_area": 256
+		"safe_area": { "x": 760, "y": 256 }
 	},
 	"tnt": {
 		"blinks_until_grow": 15,

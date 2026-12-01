@@ -12,6 +12,7 @@
 					what you were looking for.
 				</p>
 			</div>
+			<br />
 			<div ref="animationContainer" class="animation-container">
 				<animated-tnt v-model:visible="tntVisible" @explode="boom" />
 				<tnt-particle
@@ -69,9 +70,9 @@ export default defineNuxtComponent({
 		},
 		async animateParticles() {
 			// new particles on every run so it looks more random
-			const width = this.$refs.animationContainer.clientWidth;
+			const container = this.$refs.animationContainer;
 			this.particles = Array.from({ length: settings.particles.amount }, () =>
-				this.createParticle(width, 128),
+				this.createParticle(container.clientWidth, container.clientHeight),
 			);
 
 			// overcount so every possible particle has a chance to finish before resolving
@@ -90,9 +91,13 @@ export default defineNuxtComponent({
 			await sleep(settings.times.diamond_visible_time);
 		},
 		createParticle(width, height) {
-			// centered on container width within safe area
-			const x = width / 2 + randf(-settings.particles.safe_area, settings.particles.safe_area);
-			const y = randf(0, height);
+			// centered within safe area (plus clamp width to screen width)
+			const safeX = Math.min(width / 2, settings.particles.safe_area.x / 2);
+			const safeY = settings.particles.safe_area.y / 2;
+
+			const x = width / 2 + randf(-safeX, safeX);
+			const y = height / 2 + randf(-safeY, safeY);
+
 			const size = randint(settings.particles.size.min, settings.particles.size.max);
 
 			return {
@@ -126,7 +131,6 @@ $sprite-size: 128px;
 	align-items: center;
 	justify-content: center;
 	height: $sprite-size;
-	margin-top: calc($padding-container * 4);
 }
 
 .diamond {
