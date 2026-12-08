@@ -2,6 +2,22 @@
 	"26.x": [
 		{
 			"file_type": "Pre-release",
+			"file_version": 19,
+			"file_name": "December 2026",
+			"date": "2026-12-08",
+			"links": [
+				{
+					"type": "download",
+					"to": "https://database.faithfulpack.net/packs/32x-Bedrock/December%202026/Faithful%2032x%20-%2026.x.mcpack"
+				},
+				{
+					"type": "curse",
+					"to": "https://legacy.curseforge.com/minecraft-bedrock/addons/faithful-32x-bedrock/download/10139558"
+				}
+			]
+		},
+		{
+			"file_type": "Pre-release",
 			"file_version": 18,
 			"file_name": "September 2026",
 			"date": "2026-09-15",
