@@ -56,7 +56,7 @@ import PackPreview from "~/components/downloads/pack-preview.vue";
 import PackSelector from "~/components/downloads/pack-selector.vue";
 import VersionSelector from "~/components/downloads/version-selector.vue";
 
-import projects from "../../public/data/projects.json";
+import projects from "../../../public/data/projects.json";
 
 export default defineNuxtComponent({
 	components: {
@@ -64,6 +64,11 @@ export default defineNuxtComponent({
 		PackPreview,
 		DownloadButton,
 		VersionSelector,
+	},
+	setup() {
+		definePageMeta({
+			name: "Downloads",
+		});
 	},
 	async asyncData() {
 		const downloadData = {};
@@ -76,7 +81,7 @@ export default defineNuxtComponent({
 				for (const { edition } of project.downloads) downloadData[project.id][edition] = {};
 
 				return project.downloads.map(async ({ edition, json }) => {
-					const data = await import(`../../public/data/downloads/${json}.json`)
+					const data = await import(`../../../public/data/downloads/${json}.json`)
 						.then((res) => res.default)
 						.catch((err) => console.error(err));
 					if (data) downloadData[project.id][edition] = data;
@@ -104,10 +109,6 @@ export default defineNuxtComponent({
 		},
 		toggleVersionSelector(edition, open) {
 			return open ? this.closeVersionSelector() : this.openVersionSelector(edition);
-		},
-		hashify(name) {
-			// vue router really hates spaces in HTML ids
-			return `#${name.replace(/ /g, "-")}`;
 		},
 	},
 	computed: {
@@ -142,20 +143,38 @@ export default defineNuxtComponent({
 		},
 	},
 	watch: {
-		selectedPack: {
-			handler(newValue) {
-				const pack = this.packs.find((p) => p.id === newValue);
-				if (!pack || this.hashify(pack.name) === this.$route.hash) return;
-				this.$router.replace({ hash: this.hashify(pack.name) });
-			},
+		selectedPack(newValue) {
+			const pack = this.packs.find((p) => p.id === newValue);
+			if (!pack || !pack.id) return;
+
+			// for some reason nuxt's router snaps the page to the top when params are edited
+			let route = `/downloads/${newValue}`;
+			if (this.versionSelectorOpen) route += `?show=${this.selectedEdition}`;
+			history.replaceState({}, null, route);
+		},
+		selectedEdition(newValue) {
+			let route = `/downloads/${this.selectedPack}`;
+			if (newValue) route += `?show=${newValue}`;
+			history.replaceState({}, null, route);
 		},
 	},
 	mounted() {
-		if (this.$route.hash) {
-			const result = this.packs.find((p) => this.hashify(p.name) === this.$route.hash);
-			if (result && result.id) this.selectedPack = result.id;
-			this.hoverPack = this.selectedPack;
+		const pack = this.$route.params.pack;
+		const show = this.$route.query.show;
+		const to = { params: { pack }, query: { show } };
+
+		// allowed to have no show param, not allowed to have no pack
+		if (pack && this.packs.some((p) => p.id === pack)) {
+			this.selectedPack = pack;
+			this.hoverPack = pack;
+		} else to.params.pack = this.selectedPack;
+
+		if (show) {
+			if (Object.keys(this.downloads[show] || {})?.length) this.selectedEdition = show;
+			else to.query.show = undefined;
 		}
+
+		this.$router.replace(to);
 	},
 });
 </script>
