@@ -105,7 +105,8 @@ export default defineNuxtComponent({
 	},
 	beforeMount() {
 		// set theme before client render (can't set on server because localStorage doesn't yet exist)
-		this.currentTheme = localStorage.getItem(THEME_KEY) || "system";
+		const theme = localStorage.getItem(THEME_KEY);
+		this.currentTheme = Object.keys(THEMES).includes(theme) ? theme : "system";
 
 		this.searchListener = (event) => {
 			if (event.key !== "k") return;
