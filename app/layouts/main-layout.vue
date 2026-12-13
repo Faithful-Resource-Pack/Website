@@ -15,7 +15,7 @@
 				<slot />
 			</div>
 		</main>
-		<column-footer :theme="availableThemes[currentTheme || 'auto']" @changeTheme="cycleTheme" />
+		<column-footer :theme="availableThemes[currentTheme || 'system']" @changeTheme="cycleTheme" />
 	</div>
 </template>
 
@@ -27,17 +27,17 @@ import MobileSearch from "~/components/search/mobile-search.vue";
 
 const THEME_KEY = "theme";
 const THEMES = {
-	auto: {
-		icon: "mdi-theme-light-dark",
-		name: "Auto Theme",
+	system: {
+		icon: "mdi-desktop-tower-monitor",
+		name: "System",
 	},
 	dark: {
 		icon: "mdi-weather-night",
-		name: "Dark Theme",
+		name: "Dark",
 	},
 	light: {
 		icon: "mdi-white-balance-sunny",
-		name: "Light Theme",
+		name: "Light",
 	},
 };
 
@@ -87,6 +87,14 @@ export default defineNuxtComponent({
 			const nextIndex = (currentIndex + 1) % keys.length;
 			this.currentTheme = keys[nextIndex];
 		},
+		getDark(theme) {
+			if (theme === "light") return false;
+			return theme === "dark" || window.matchMedia("(prefers-color-scheme: dark)").matches;
+		},
+		onSystemThemeChange(theme) {
+			if (this.currentTheme !== "system") return;
+			this.isDark = this.getDark(theme);
+		},
 	},
 	computed: {
 		themeClass() {
@@ -97,7 +105,7 @@ export default defineNuxtComponent({
 	},
 	beforeMount() {
 		// set theme before client render (can't set on server because localStorage doesn't yet exist)
-		this.currentTheme = localStorage.getItem(THEME_KEY) || "auto";
+		this.currentTheme = localStorage.getItem(THEME_KEY) || "system";
 
 		this.searchListener = (event) => {
 			if (event.key !== "k") return;
@@ -113,6 +121,12 @@ export default defineNuxtComponent({
 		};
 
 		window.addEventListener("keydown", this.searchListener);
+		window
+			.matchMedia("(prefers-color-scheme: dark)")
+			.addEventListener("change", (ev) => ev.matches && this.onSystemThemeChange("dark"));
+		window
+			.matchMedia("(prefers-color-scheme: light)")
+			.addEventListener("change", (ev) => ev.matches && this.onSystemThemeChange("light"));
 	},
 	unmounted() {
 		window.removeEventListener("keydown", this.searchListener);
@@ -122,9 +136,7 @@ export default defineNuxtComponent({
 			handler(newValue) {
 				if (!Object.keys(this.availableThemes).includes(newValue)) return;
 				if (!this.overrideTheme) localStorage.setItem(THEME_KEY, newValue);
-				this.isDark =
-					this.currentTheme === "dark" ||
-					(this.currentTheme === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+				this.isDark = this.getDark(this.currentTheme);
 			},
 			immediate: true,
 		},

@@ -17,7 +17,7 @@
 					<client-only>
 						<template #fallback>Loading Themes...</template>
 						<v-icon :icon="theme.icon" />
-						{{ theme.name }}
+						Theme: {{ theme.name }}
 					</client-only>
 				</button>
 				<v-spacer />
