@@ -1,4 +1,20 @@
 {
+	"26.4": [
+		{
+			"file_type": "Release",
+			"file_version": 16,
+			"links": [
+				{
+					"type": "modrinth",
+					"to": "https://cdn.modrinth.com/data/r4GILswZ/versions/fP5oL5SI/Faithful%2064x%20-%20Release%2016.zip?mr_download_reason=standalone"
+				},
+				{
+					"type": "curse",
+					"to": "https://www.curseforge.com/minecraft/texture-packs/faithful-64x/download/10144182"
+				}
+			]
+		}
+	],
 	"26.3": [
 		{
 			"file_type": "Release",
