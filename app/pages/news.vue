@@ -29,7 +29,7 @@
 
 	<div v-if="!posts.length" class="grid-3">
 		<div v-for="i in 5" :key="i" class="card">
-			<v-skeleton-loader type="image, subtitle, text" :theme class="pb-3" />
+			<v-skeleton-loader type="image, subtitle, text" :theme />
 		</div>
 	</div>
 	<div v-else>

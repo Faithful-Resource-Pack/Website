@@ -15,32 +15,30 @@
 .card-body {
 	flex: 1 1 auto;
 	padding: $padding-container;
+
+	// don't stack margin and padding inside cards (text has margin by default)
+	> :first-child {
+		margin-top: 0;
+	}
+	> :last-child {
+		margin-bottom: 0;
+	}
 }
-// don't stack margin and padding inside cards (text has margin by default)
-.card-body > :first-child {
-	margin-top: 0;
-}
-.card-body > :last-child {
-	margin-bottom: 0;
-}
+
 .card-image {
 	position: relative;
 	width: 100%;
 	height: auto;
 	aspect-ratio: 16 / 9;
 }
+
 .card {
-	// margins are way too big by default
-	.v-skeleton-loader__text {
-		margin-top: 0.25rem !important;
-		margin-bottom: 0.25rem !important;
-	}
-	// make subtitles brighter than text
+	// shrink gap between subtitle and text to match actual text styles
 	.v-skeleton-loader__subtitle > .v-skeleton-loader__text {
-		margin-bottom: 0.75rem !important;
-		margin-top: 0.75rem !important;
+		margin-bottom: 0 !important;
 	}
 }
+
 .addon-skeleton-card {
 	// square avatar for addon pages
 	.v-skeleton-loader__avatar {
@@ -50,6 +48,7 @@
 		height: 32px !important;
 		border-radius: 0 !important;
 	}
+
 	// author text
 	.v-skeleton-loader__list-item-avatar > .v-skeleton-loader__text {
 		max-width: 50% !important;

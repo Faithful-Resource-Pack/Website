@@ -51,7 +51,7 @@
 		<h2 class="title text-center">Latest News</h2>
 		<div class="grid-3">
 			<template v-if="!topPosts.length">
-				<div v-for="i in 6" :key="i" class="card pb-3">
+				<div v-for="i in 6" :key="i" class="card">
 					<v-skeleton-loader type="image, subtitle, text" :theme data-allow-mismatch="class" />
 				</div>
 			</template>
