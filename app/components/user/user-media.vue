@@ -12,7 +12,7 @@
 			<media-icon :icon="type" />
 		</a>
 		<a
-			v-if="!isReservedAccount"
+			v-if="id >= 1000"
 			class="btn btn-secondary btn-icon"
 			:href="discordURL"
 			target="_blank"
@@ -40,11 +40,6 @@ export default defineNuxtComponent({
 		id: {
 			type: String,
 			required: true,
-		},
-		isReservedAccount: {
-			type: Boolean,
-			required: false,
-			default: false,
 		},
 	},
 	computed: {
