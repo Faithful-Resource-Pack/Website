@@ -21,8 +21,8 @@
 		</div>
 		<div class="grid-3">
 			<template v-if="!addons.length">
-				<div v-for="i in 5" :key="i" class="card pb-3">
-					<v-skeleton-loader type="image, subtitle, text" :theme />
+				<div v-for="i in 5" :key="i" class="card">
+					<v-skeleton-loader type="image, subtitle, text" :theme data-allow-mismatch="class" />
 				</div>
 			</template>
 			<template v-else>
