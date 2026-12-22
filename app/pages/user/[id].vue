@@ -8,28 +8,44 @@
 	</template>
 
 	<user-header :user />
-	<div v-if="!loading && !addons.length" class="text-center my-5">
-		<v-icon size="96" icon="mdi-alert-circle-outline" />
-		<p class="h4 mt-2">This user has no add-ons!</p>
-	</div>
-	<template v-else>
-		<div class="d-flex flex-row align-center justify-center ga-5 my-5">
-			<h2 class="subtitle mb-0">Add-ons</h2>
-			<v-chip v-if="!loading" color="#343A40" variant="flat" size="large">
-				<span class="h3">{{ addons.length }}</span>
-			</v-chip>
-		</div>
-		<div class="grid-3">
-			<template v-if="!addons.length">
-				<div v-for="i in 5" :key="i" class="card">
-					<v-skeleton-loader type="image, subtitle, text" :theme data-allow-mismatch="class" />
+
+	<template v-if="hasContent">
+		<v-tabs v-model="selectedTab" class="my-5">
+			<v-tab
+				v-for="{ name, value, count, disabled } in availableTabs"
+				:key="value"
+				:value
+				:disabled
+			>
+				<div class="d-flex flex-row align-center justify-center ga-3">
+					<h2 class="mb-0">{{ name }}</h2>
+					<v-chip v-if="count > 0" color="#343A40" variant="flat">
+						<span class="h3">{{ count }}</span>
+					</v-chip>
 				</div>
-			</template>
-			<template v-else>
-				<addon-card v-for="addon in addons" :key="addon.id" :addon :packs disable-favorites />
-			</template>
-		</div>
+			</v-tab>
+		</v-tabs>
+		<v-tabs-window v-model="selectedTab">
+			<v-tabs-window-item value="addons" class="grid-3">
+				<template v-if="loadingAddons">
+					<div v-for="i in 5" :key="i" class="card">
+						<v-skeleton-loader type="image, subtitle, text" :theme data-allow-mismatch="class" />
+					</div>
+				</template>
+				<template v-else>
+					<addon-card v-for="addon in addons" :key="addon.id" :addon :packs disable-favorites />
+				</template>
+			</v-tabs-window-item>
+			<v-tabs-window-item value="contributions" class="text-center">
+				<v-icon size="96" icon="mdi-clock-outline" />
+				<p class="h4 mt-2">Coming soon!</p>
+			</v-tabs-window-item>
+		</v-tabs-window>
 	</template>
+	<div v-else class="text-center my-5">
+		<v-icon size="96" icon="mdi-alert-circle-outline" />
+		<p class="h4 mt-2">This user has no content!</p>
+	</div>
 </template>
 
 <script>
@@ -81,26 +97,74 @@ export default defineNuxtComponent({
 	},
 	data() {
 		return {
+			selectedTab: null,
 			packs: [],
 			addons: [],
-			loading: true,
+			contributions: [],
+			loadingAddons: true,
+			loadingContribs: true,
 		};
 	},
 	computed: {
 		isReservedAccount() {
 			return this.user.id < 1000;
 		},
+		loading() {
+			return this.loadingAddons || this.loadingContribs;
+		},
+		hasContent() {
+			return this.loading ? true : this.addons.length || this.contributions.length;
+		},
+		availableTabs() {
+			// store tabs programmatically to reuse in validation logic (ordered by priority)
+			return [
+				{
+					name: "Add-ons",
+					value: "addons",
+					count: this.addons.length,
+					disabled: !this.loadingAddons && !this.addons.length,
+				},
+				{
+					name: "Contributions",
+					value: "contributions",
+					count: this.contributions.length,
+					disabled: !this.loadingContribs && !this.contributions.length,
+				},
+			];
+		},
+	},
+	watch: {
+		selectedTab(newValue) {
+			// prevent pre-validation navigation before creation
+			if (this.loading) return;
+
+			let route = location.pathname.split("?")[0];
+			if (newValue !== null) route += `?show=${newValue}`;
+			history.replaceState({}, null, route);
+		},
 	},
 	created() {
+		// immediately set tab to make display look nice, validation happens after checking
+		this.selectedTab = this.$route.query.show || null;
 		const { apiURL } = useRuntimeConfig().public;
-		$fetch(`${apiURL}/packs/search?tag=addons`).then((res) => {
-			this.packs = res;
-		});
-		$fetch(`${apiURL}/users/${this.user.id}/addons/approved`).then((res) => {
-			this.addons = res.sort((a, b) => (b.last_updated || 0) - (a.last_updated || 0));
 
-			// render doesn't block on packs
-			this.loading = false;
+		Promise.all([
+			$fetch(`${apiURL}/packs/search?type=submission`).then((res) => {
+				this.packs = res;
+			}),
+			$fetch(`${apiURL}/users/${this.user.id}/addons/approved`).then((res) => {
+				this.addons = res.sort((a, b) => (b.last_updated || 0) - (a.last_updated || 0));
+				this.loadingAddons = false;
+			}),
+			$fetch(`${apiURL}/users/${this.user.id}/contributions/current`).then((res) => {
+				this.contributions = res.sort((a, b) => b.date - a.date);
+				this.loadingContribs = false;
+			}),
+		]).then(() => {
+			// set tab to default if not in query params or existing tab doesn't exist/is disabled
+			const candidateTabs = this.availableTabs.filter((t) => t.count > 0);
+			if (this.selectedTab === null || !candidateTabs.some((t) => t.value === this.selectedTab))
+				this.selectedTab = candidateTabs[0].value || null;
 		});
 	},
 });
