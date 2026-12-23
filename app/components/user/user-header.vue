@@ -17,7 +17,7 @@
 		<img v-else class="user-avatar" :src="avatar" title="Default Avatar" width="128" height="128" />
 		<div class="flex-grow-1">
 			<div class="user-header-top">
-				<h1 class="subtitle mb-0">
+				<h1 class="subtitle d-flex align-center mb-0">
 					<span class="user-username cursor-pointer" @click="copyURL">{{ username }}</span>
 					<v-tooltip v-if="staffRole" location="bottom">
 						<template #activator="{ props }">
