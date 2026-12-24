@@ -15,9 +15,9 @@
 				</div>
 				<div class="card card-body addon-info">
 					<h2>
-						{{ Object.keys(authors).length === 1 ? "Author" : "Authors" }}
+						{{ Object.keys(addon.authors).length === 1 ? "Author" : "Authors" }}
 					</h2>
-					<author-widget v-for="author in authors" :key="author.id" :author />
+					<author-widget v-for="author in addon.authors" :key="author.id" :author />
 				</div>
 				<div class="card card-body addon-info">
 					<h2>Details</h2>
@@ -89,15 +89,16 @@ export default defineNuxtComponent({
 		const { apiURL } = useRuntimeConfig().public;
 		try {
 			const addon = await $fetch(`${apiURL}/addons/${route.params.slug}/all`);
-			const authorData = await $fetch(`${apiURL}/users/${addon.authors.join(",")}`);
 
-			const authors = Array.isArray(authorData) ? authorData : [authorData];
-			const title = `Add-on: ${addon.name} by ${listify(authors.map((u) => u.username).filter((u) => u)) || "Anonymous"}`;
-			const image = addon.files.find((el) => el.use === "header").source;
+			useSeoMeta(
+				generateMetaTags({
+					title: `Add-on: ${addon.name} by ${listify(addon.authors.map((u) => u.username || "Anonymous"))}`,
+					description: addon.description,
+					image: addon.files.find((el) => el.use === "header").source,
+				}),
+			);
 
-			useSeoMeta(generateMetaTags({ title, description: addon.description, image }));
-
-			return { addon, authors };
+			return { addon };
 		} catch (err) {
 			throw createError({ statusCode: 404, statusMessage: String(err) });
 		}
