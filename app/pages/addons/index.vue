@@ -230,7 +230,7 @@ export default defineNuxtComponent({
 		},
 		async loadTags() {
 			const { apiURL } = useRuntimeConfig().public;
-			this.tags = await $fetch(`${apiURL}/settings/addon_tags`);
+			this.tags = await $fetch(`${apiURL}/addons/tags`);
 		},
 	},
 	computed: {

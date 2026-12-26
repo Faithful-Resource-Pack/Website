@@ -10,7 +10,7 @@
 			{{ tag }}
 		</v-chip>
 	</div>
-	<template v-if="options.optifine">
+	<template v-if="options.tags.includes('OptiFine')">
 		<span class="h5 mt-3">Dependencies</span>
 		<profile-card src="/image/addons/optifine.png">
 			Requires

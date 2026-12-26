@@ -17,7 +17,7 @@
 			height="32"
 		/>
 		<img
-			v-if="options.optifine"
+			v-if="options.tags.includes('OptiFine')"
 			:src="optifine"
 			title="Requires OptiFine"
 			loading="lazy"
@@ -38,9 +38,9 @@ export default defineNuxtComponent({
 	},
 	data() {
 		return {
-			optifine: "/image/addons/optifine.png",
-			bedrock: "/image/addons/bedrock.png",
 			java: "/image/addons/java.png",
+			bedrock: "/image/addons/bedrock.png",
+			optifine: "/image/addons/optifine.png",
 		};
 	},
 });
