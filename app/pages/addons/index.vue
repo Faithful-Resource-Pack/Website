@@ -41,9 +41,9 @@
 			<h3 class="h5 mb-0">Tags</h3>
 			<div class="px-2" />
 			<v-chip
-				class="accent-textured"
 				v-for="tag in tags"
 				:key="tag"
+				class="accent-textured"
 				:pack="tag"
 				filter
 				:value="tag"

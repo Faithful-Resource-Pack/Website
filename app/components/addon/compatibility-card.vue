@@ -6,7 +6,7 @@
 	</div>
 	<span class="h5 mt-3">Add-on Tags</span>
 	<div class="addon-chips">
-		<v-chip class="accent-textured" v-for="tag in options.tags" :key="tag">
+		<v-chip v-for="tag in options.tags" :key="tag" class="accent-textured">
 			{{ tag }}
 		</v-chip>
 	</div>

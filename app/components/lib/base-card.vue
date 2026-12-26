@@ -2,11 +2,11 @@
 	<!-- formatting styles for the actual card background/padding etc -->
 	<div class="card zoom-hitbox zoom-affected">
 		<!-- put layout styles on link to affect its children correctly -->
-		<nuxt-link :to class="d-flex flex-column">
+		<nuxt-link :to class="d-flex flex-column" style="height: 100%">
 			<slot name="image">
 				<img class="card-image" :src="image" :alt loading="lazy" />
 			</slot>
-			<div class="card-body">
+			<div class="card-body d-flex flex-column">
 				<h3 v-if="$slots.title" class="h4 mb-0" :style="titleStyles">
 					<slot name="title" />
 				</h3>

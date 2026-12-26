@@ -52,13 +52,13 @@ export default defineNuxtComponent({
 .addon-flags {
 	display: flex;
 	flex-direction: column;
+	gap: 4px;
 	position: absolute;
 	bottom: $padding-container;
 	right: $padding-container;
 
 	& > img {
 		border-radius: $border-radius;
-		margin-top: 5px;
 	}
 }
 </style>
