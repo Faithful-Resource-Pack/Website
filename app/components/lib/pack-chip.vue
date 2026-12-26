@@ -24,7 +24,7 @@ export default defineNuxtComponent({
 		MediaIcon,
 	},
 	props: {
-		type: {
+		pack: {
 			type: String,
 			required: true,
 		},
@@ -36,20 +36,16 @@ export default defineNuxtComponent({
 	},
 	data() {
 		return {
-			data: {
-				Java: { color: "#1DD96A", icon: "mdi-minecraft", name: "Java Edition" },
-				Bedrock: { color: "#999999", icon: "mdi-cube", name: "Bedrock Edition" },
-				// this should really be merged into the pack api
-				...projects.reduce((acc, { id, name, color }) => {
-					acc[id] = { color, name, icon: "faithful" };
-					return acc;
-				}, {}),
-			},
+			// this should really be merged into the pack api
+			data: projects.reduce((acc, { id, name, color, to }) => {
+				acc[id] = { color, name, to, icon: "faithful" };
+				return acc;
+			}, {}),
 		};
 	},
 	computed: {
 		chip() {
-			return this.data[this.type];
+			return this.data[this.pack];
 		},
 		canDirectlyPrepend() {
 			return this.chip.icon.startsWith("mdi-");

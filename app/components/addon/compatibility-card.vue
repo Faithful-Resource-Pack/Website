@@ -2,11 +2,13 @@
 	<h2>Compatibility</h2>
 	<span class="h5">Supported Packs</span>
 	<div class="addon-chips">
-		<custom-chip v-for="pack in options.packs" :key="pack" :type="pack" link />
+		<pack-chip v-for="pack in options.packs" :key="pack" :pack="pack" link />
 	</div>
-	<span class="h5 mt-3">Supported Editions</span>
+	<span class="h5 mt-3">Add-on Tags</span>
 	<div class="addon-chips">
-		<custom-chip v-for="edition in options.tags" :key="edition" :type="edition" link />
+		<v-chip class="accent-textured" v-for="tag in options.tags" :key="tag">
+			{{ tag }}
+		</v-chip>
 	</div>
 	<template v-if="options.optifine">
 		<span class="h5 mt-3">Dependencies</span>
@@ -22,12 +24,12 @@
 
 <script>
 import ProfileCard from "~/components/lib/profile-card.vue";
-import CustomChip from "~/components/lib/custom-chip.vue";
+import PackChip from "~/components/lib/pack-chip.vue";
 
 export default defineNuxtComponent({
 	name: "compatibility-card",
 	components: {
-		CustomChip,
+		PackChip,
 		ProfileCard,
 	},
 	props: {

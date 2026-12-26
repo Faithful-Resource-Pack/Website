@@ -30,23 +30,26 @@
 		>
 			<h3 class="h5 mb-0">Packs</h3>
 			<div class="px-2" />
-			<custom-chip v-for="pack in packs" :key="pack.id" :type="pack.id" filter :value="pack.id" />
+			<pack-chip v-for="pack in packs" :key="pack.id" :pack="pack.id" filter :value="pack.id" />
 		</v-chip-group>
 		<v-chip-group
-			v-model="rawSelectedEditions"
+			v-model="rawSelectedTags"
 			class="d-flex flex-row align-center px-2"
 			multiple
 			variant="elevated"
 		>
-			<h3 class="h5 mb-0">Editions</h3>
+			<h3 class="h5 mb-0">Tags</h3>
 			<div class="px-2" />
-			<custom-chip
-				v-for="edition in editions"
-				:key="edition"
-				:type="edition"
+			<v-chip
+				class="accent-textured"
+				v-for="tag in tags"
+				:key="tag"
+				:pack="tag"
 				filter
-				:value="edition"
-			/>
+				:value="tag"
+			>
+				{{ tag }}
+			</v-chip>
 		</v-chip-group>
 		<v-row no-gutters align="end" class="py-3">
 			<v-col cols="12" sm="6" data-allow-mismatch="children">
@@ -102,7 +105,7 @@
 <script>
 import AddonCard from "~/components/addons/addon-card.vue";
 import HeroSection from "~/components/lib/hero-section.vue";
-import CustomChip from "~/components/lib/custom-chip.vue";
+import PackChip from "~/components/lib/pack-chip.vue";
 import CtaWidget from "~/components/lib/cta-widget.vue";
 
 const FAVORITE_ADDONS_KEY = "favAddons";
@@ -114,7 +117,7 @@ export default defineNuxtComponent({
 	components: {
 		HeroSection,
 		AddonCard,
-		CustomChip,
+		PackChip,
 		CtaWidget,
 	},
 	inject: ["theme"],
@@ -137,11 +140,11 @@ export default defineNuxtComponent({
 			addons: [],
 			users: {},
 			packs: [],
-			editions: ["Java", "Bedrock"],
+			tags: [],
 			search: "",
 			fav: new Set(),
 			shownResults: DISPLAYED_ADDONS_COUNT,
-			rawSelectedEditions: [],
+			rawSelectedTags: [],
 			rawSelectedPacks: [],
 			sortMethods,
 			currentSort: sortMethods[0].value,
@@ -155,12 +158,10 @@ export default defineNuxtComponent({
 				if (!addon.name.toLowerCase().includes(this.search.toLowerCase())) return false;
 
 				const hasPack = addon.options.packs.some((pack) => this.selectedPacks.includes(pack));
-				const hasEdition = addon.options.tags.some((edition) =>
-					this.selectedEditions.includes(edition),
-				);
+				const hasTag = addon.options.tags.some((tag) => this.selectedTags.includes(tag));
 
 				// must fulfill both criteria
-				return hasEdition && hasPack;
+				return hasTag && hasPack;
 			});
 
 			return this.sortAddons(filtered, sortMethod);
@@ -227,6 +228,10 @@ export default defineNuxtComponent({
 			const { apiURL } = useRuntimeConfig().public;
 			this.packs = await $fetch(`${apiURL}/packs/search?tag=addons`);
 		},
+		async loadTags() {
+			const { apiURL } = useRuntimeConfig().public;
+			this.tags = await $fetch(`${apiURL}/settings/addon_tags`);
+		},
 	},
 	computed: {
 		favAddons() {
@@ -254,15 +259,15 @@ export default defineNuxtComponent({
 			if (this.rawSelectedPacks.length === 0) return this.packs.map((p) => p.id);
 			return this.rawSelectedPacks;
 		},
-		selectedEditions() {
-			if (this.rawSelectedEditions.length === 0) return this.editions;
-			return this.rawSelectedEditions;
+		selectedTags() {
+			if (this.rawSelectedTags.length === 0) return this.tags;
+			return this.rawSelectedTags;
 		},
 		isSearchEmpty() {
 			if (this.search !== "") return false;
 			if (
-				this.editions.length + this.packs.length !==
-				this.selectedEditions.length + this.selectedPacks.length
+				this.tags.length + this.packs.length !==
+				this.selectedTags.length + this.selectedPacks.length
 			)
 				return false;
 			return true;
@@ -282,7 +287,7 @@ export default defineNuxtComponent({
 	created() {
 		// take query params from route and start search with that if possible (can be done with ssr)
 		if (this.$route.query.search) this.search = this.$route.query.search;
-		Promise.all([this.loadAddons(), this.loadUsers(), this.loadPacks()]);
+		Promise.all([this.loadAddons(), this.loadUsers(), this.loadPacks(), this.loadTags()]);
 	},
 	mounted() {
 		const local = localStorage.getItem(FAVORITE_ADDONS_KEY);
