@@ -10,16 +10,6 @@
 			{{ tag }}
 		</v-chip>
 	</div>
-	<template v-if="options.tags.includes('OptiFine')">
-		<span class="h5 mt-3">Dependencies</span>
-		<profile-card src="/image/addons/optifine.png">
-			Requires
-			<nuxt-link to="https://optifine.net/downloads" target="_blank">OptiFine</nuxt-link> or an
-			<nuxt-link to="https://optifine.alternatives.lambdaurora.dev/" target="_blank">
-				equivalent mod
-			</nuxt-link>
-		</profile-card>
-	</template>
 </template>
 
 <script>
